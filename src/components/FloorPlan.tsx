@@ -1,6 +1,17 @@
-import { useNav } from '@/lib/NavigationContext';
-import { getRoomsByFloor, getRoomById, rooms } from '@/lib/hospitalData';
-import { useState, useMemo } from 'react';
+import { getRoomsByFloor, getRoomById } from '@/lib/hospitalData';
+import { useMemo } from 'react';
+
+import floor1Img from '@/assets/floor1.jpeg';
+import floor2Img from '@/assets/floor2.jpeg';
+import floor3Img from '@/assets/floor3.jpeg';
+import floor4Img from '@/assets/floor4.jpeg';
+
+const floorImages: Record<number, string> = {
+  1: floor1Img,
+  2: floor2Img,
+  3: floor3Img,
+  4: floor4Img,
+};
 
 interface FloorPlanProps {
   floor: number;
@@ -10,12 +21,10 @@ interface FloorPlanProps {
 }
 
 export default function FloorPlan({ floor, pathRoomIds, fromId, toId }: FloorPlanProps) {
-  const floorRooms = getRoomsByFloor(floor);
   const pathRoomsOnFloor = pathRoomIds
     .map(id => getRoomById(id))
     .filter(r => r && r.floor === floor) as NonNullable<ReturnType<typeof getRoomById>>[];
 
-  // Build SVG path
   const pathD = useMemo(() => {
     if (pathRoomsOnFloor.length < 2) return '';
     return pathRoomsOnFloor
@@ -28,46 +37,19 @@ export default function FloorPlan({ floor, pathRoomIds, fromId, toId }: FloorPla
 
   return (
     <div className="bg-muted/50 rounded-2xl overflow-hidden border border-border">
-      <svg viewBox="0 0 830 620" className="w-full h-auto" style={{ minHeight: 200 }}>
-        {/* Background grid */}
-        <defs>
-          <pattern id={`grid-${floor}`} width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="hsl(var(--border))" strokeWidth="0.5" />
-          </pattern>
-        </defs>
-        <rect width="830" height="620" fill={`url(#grid-${floor})`} />
+      <svg viewBox="0 0 1408 768" className="w-full h-auto" style={{ minHeight: 180 }}>
+        {/* Floor plan image background */}
+        <image
+          href={floorImages[floor]}
+          x="0"
+          y="0"
+          width="1408"
+          height="768"
+          preserveAspectRatio="xMidYMid meet"
+        />
 
-        {/* Room rectangles */}
-        {floorRooms.map(room => {
-          const isOnPath = pathRoomIds.includes(room.id);
-          const isFrom = room.id === fromId;
-          const isTo = room.id === toId;
-          return (
-            <g key={room.id}>
-              <rect
-                x={room.x - 28}
-                y={room.y - 16}
-                width={56}
-                height={32}
-                rx={6}
-                fill={isTo ? 'hsl(var(--primary))' : isFrom ? 'hsl(var(--medgo-green))' : isOnPath ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--card))'}
-                stroke={isOnPath ? 'hsl(var(--primary))' : 'hsl(var(--border))'}
-                strokeWidth={isOnPath ? 1.5 : 0.5}
-              />
-              <text
-                x={room.x}
-                y={room.y + 1}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                fontSize={room.name.length > 15 ? 5 : 6.5}
-                fontWeight={isOnPath ? 600 : 400}
-                fill={isTo || isFrom ? 'white' : 'hsl(var(--foreground))'}
-              >
-                {room.name.length > 20 ? room.name.slice(0, 18) + '…' : room.name}
-              </text>
-            </g>
-          );
-        })}
+        {/* Semi-transparent overlay for better path visibility */}
+        <rect width="1408" height="768" fill="white" opacity="0.15" />
 
         {/* Dashed animated path */}
         {pathD && (
@@ -75,30 +57,32 @@ export default function FloorPlan({ floor, pathRoomIds, fromId, toId }: FloorPla
             d={pathD}
             fill="none"
             stroke="hsl(var(--primary))"
-            strokeWidth={3}
-            strokeDasharray="8 6"
+            strokeWidth={6}
+            strokeDasharray="14 10"
             className="animate-dash"
             strokeLinecap="round"
           />
         )}
 
-        {/* From marker */}
+        {/* From marker — pulsing green dot */}
         {fromRoom && fromRoom.floor === floor && (
           <g>
-            <circle cx={fromRoom.x} cy={fromRoom.y} r={14} fill="hsl(var(--medgo-green))" opacity={0.2} className="animate-pulse-ring" />
-            <circle cx={fromRoom.x} cy={fromRoom.y} r={6} fill="hsl(var(--medgo-green))" />
+            <circle cx={fromRoom.x} cy={fromRoom.y} r={24} fill="hsl(var(--medgo-green))" opacity={0.25} className="animate-pulse-ring" />
+            <circle cx={fromRoom.x} cy={fromRoom.y} r={10} fill="hsl(var(--medgo-green))" stroke="white" strokeWidth={3} />
           </g>
         )}
 
-        {/* To marker */}
+        {/* To marker — red pin */}
         {toRoom && toRoom.floor === floor && (
           <g>
-            <circle cx={toRoom.x} cy={toRoom.y - 20} r={0} />
+            <circle cx={toRoom.x} cy={toRoom.y} r={20} fill="hsl(var(--destructive))" opacity={0.2} className="animate-pulse-ring" />
             <path
-              d={`M${toRoom.x} ${toRoom.y - 8} l-6-10 a8 8 0 1 1 12 0 z`}
+              d={`M${toRoom.x} ${toRoom.y - 12} l-10-18 a14 14 0 1 1 20 0 z`}
               fill="hsl(var(--destructive))"
+              stroke="white"
+              strokeWidth={2}
             />
-            <circle cx={toRoom.x} cy={toRoom.y - 22} r={3} fill="white" />
+            <circle cx={toRoom.x} cy={toRoom.y - 36} r={5} fill="white" />
           </g>
         )}
       </svg>
