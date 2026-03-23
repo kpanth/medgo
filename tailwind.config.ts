@@ -13,6 +13,9 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -46,6 +49,14 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        medgo: {
+          blue: "hsl(var(--medgo-blue))",
+          red: "hsl(var(--medgo-red))",
+          green: "hsl(var(--medgo-green))",
+          purple: "hsl(var(--medgo-purple))",
+          orange: "hsl(var(--medgo-orange))",
+          "dark-red": "hsl(var(--medgo-dark-red))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
