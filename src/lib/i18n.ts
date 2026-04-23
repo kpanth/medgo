@@ -2,7 +2,7 @@ export type Language = 'en' | 'hi' | 'te';
 
 const translations: Record<string, Record<Language, string>> = {
   welcome: { en: 'Welcome to', hi: 'आपका स्वागत है', te: 'స్వాగతం' },
-  hospitalName: { en: 'Gandhi Hospital', hi: 'गांधी अस्पताल', te: 'గాంధీ ఆసుపత్రి' },
+  hospitalName: { en: ' Hospital', hi: 'अस्पताल', te: 'ఆసుపత్రి' },
   tagline: { en: 'Your Health, Our Priority', hi: 'आपका स्वास्थ्य, हमारी प्राथमिकता', te: 'మీ ఆరోగ్యం, మా ప్రాధాన్యత' },
   yourLocation: { en: 'YOUR CURRENT LOCATION', hi: 'आपका वर्तमान स्थान', te: 'మీ ప్రస్తుత స్థానం' },
   findDept: { en: 'Find a Department', hi: 'विभाग खोजें', te: 'విభాగాన్ని కనుగొనండి' },

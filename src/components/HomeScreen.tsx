@@ -131,7 +131,7 @@ export default function HomeScreen() {
 
       {/* Footer */}
       <div className="text-center text-muted-foreground text-[11px] mt-8 px-5">
-        Gandhi Hospital, Musheerabad, Hyderabad, Telangana
+        Hospital, Musheerabad, Hyderabad, Telangana
       </div>
     </div>
   );
